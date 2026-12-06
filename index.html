@@ -932,6 +932,17 @@
     .faq-item-actions .btn { padding: 6px 12px; font-size: 12px; }
     .faq-edit-modal .form-group textarea { min-height: 120px; }
 
+  
+    .cal-editor-bar, .lib-editor-bar {
+      display: none; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .cal-editor-bar.open, .lib-editor-bar.open { display: flex; }
+    .cal-event-card .ev-actions, .lib-card .lib-actions {
+      display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .cal-event-card .ev-actions.open, .lib-card .lib-actions.open { display: flex; }
+    .cal-event-card .ev-actions .btn, .lib-card .lib-actions .btn { padding: 6px 12px; font-size: 12px; }
+
   </style>
 </head>
 <body>
@@ -1108,6 +1119,10 @@
         </button>
       </div>
 
+      <div class="cal-editor-bar" id="calEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="calAddEventBtn">+ Добавить событие</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор календаря: даты сохраняются на сайт</span>
+      </div>
       <div class="cal-wrap" id="eventsCalendar">
         <div class="cal-panel">
           <div class="cal-head">
@@ -1356,6 +1371,10 @@
         <div class="section-collapse-inner">
 
 
+      <div class="lib-editor-bar" id="libEditorBar">
+        <button type="button" class="btn btn-primary btn-sm" id="libAddBtn">+ Добавить источник</button>
+        <span style="font-size:12px;color:var(--ink-muted);">Редактор каталога: источники сохраняются на сайт</span>
+      </div>
       <div class="library-toolbar">
         <div class="library-search">
           <input type="search" id="libSearchInput" placeholder="Поиск по названию, автору, ключевым словам…" autocomplete="off">
@@ -1633,6 +1652,106 @@
   </div>
 
   
+  
+  <div class="modal-overlay" id="eventEditOverlay">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;width:calc(100vw - 32px);">
+      <div class="modal-header">
+        <h3 id="eventEditTitle">Событие календаря</h3>
+        <button type="button" class="modal-close" id="closeEventEditModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="eventEditForm">
+          <input type="hidden" id="eventEditId" value="">
+          <div class="form-group">
+            <label for="eventEditDate">Дата</label>
+            <input type="date" id="eventEditDate" required>
+          </div>
+          <div class="form-group">
+            <label for="eventEditTime">Время (необязательно)</label>
+            <input type="text" id="eventEditTime" placeholder="14:00" maxlength="20">
+          </div>
+          <div class="form-group">
+            <label for="eventEditName">Название</label>
+            <input type="text" id="eventEditName" required maxlength="200" placeholder="Название мероприятия">
+          </div>
+          <div class="form-group">
+            <label for="eventEditText">Описание</label>
+            <textarea id="eventEditText" placeholder="Краткое описание" style="min-height:90px;"></textarea>
+          </div>
+          <p id="eventEditError" style="display:none;color:#b91c1c;font-size:13px;margin-bottom:10px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="eventEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="eventEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="libEditOverlay">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:640px;width:calc(100vw - 32px);">
+      <div class="modal-header">
+        <h3 id="libEditTitle">Источник в геобиблиотеке</h3>
+        <button type="button" class="modal-close" id="closeLibEditModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="libEditForm">
+          <input type="hidden" id="libEditId" value="">
+          <div class="form-group">
+            <label for="libEditTitleInput">Название</label>
+            <input type="text" id="libEditTitleInput" required maxlength="300">
+          </div>
+          <div class="form-group">
+            <label for="libEditAuthors">Автор(ы)</label>
+            <input type="text" id="libEditAuthors" placeholder="Необязательно">
+          </div>
+          <div class="form-group">
+            <label for="libEditYear">Год</label>
+            <input type="number" id="libEditYear" placeholder="2024" min="1800" max="2100">
+          </div>
+          <div class="form-group">
+            <label for="libEditType">Тип</label>
+            <select id="libEditType">
+              <option value="book">Книга / учебник</option>
+              <option value="article">Статья</option>
+              <option value="journal">Журнал</option>
+              <option value="site">Сайт / база</option>
+              <option value="atlas">Атлас / карта</option>
+              <option value="stats">Статистика</option>
+              <option value="ebook">Электронный ресурс</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="libEditTopics">Тематики (через запятую)</label>
+            <input type="text" id="libEditTopics" placeholder="Физическая география, Туризм">
+          </div>
+          <div class="form-group">
+            <label for="libEditDesc">Описание</label>
+            <textarea id="libEditDesc" style="min-height:90px;"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="libEditPublisher">Издательство / источник</label>
+            <input type="text" id="libEditPublisher">
+          </div>
+          <div class="form-group">
+            <label for="libEditUrl">Ссылка на сайт</label>
+            <input type="url" id="libEditUrl" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label for="libEditDownload">Ссылка на скачивание (необязательно)</label>
+            <input type="url" id="libEditDownload" placeholder="https://...">
+          </div>
+          <p id="libEditError" style="display:none;color:#b91c1c;font-size:13px;margin-bottom:10px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="libEditSaveBtn">Сохранить</button>
+            <button type="button" class="btn btn-outline" id="libEditCancelBtn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="faqEditOverlay">
     <div class="modal faq-edit-modal" role="dialog" aria-modal="true" style="max-width:560px;width:calc(100vw - 32px);">
       <div class="modal-header">
@@ -1742,6 +1861,12 @@
       document.querySelectorAll(".faq-item-actions").forEach(el => {
         el.classList.toggle("open", !!isEditor);
       });
+      const calBar = document.getElementById("calEditorBar");
+      if (calBar) calBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".ev-actions").forEach(el => el.classList.toggle("open", !!isEditor));
+      const libBar = document.getElementById("libEditorBar");
+      if (libBar) libBar.classList.toggle("open", !!isEditor);
+      document.querySelectorAll(".lib-actions").forEach(el => el.classList.toggle("open", !!isEditor));
     }
 
     updateEditorUI();
@@ -1808,6 +1933,8 @@
       sessionStorage.removeItem("geofak_gh_token");
       updateEditorUI();
       if (typeof renderFaq === "function") renderFaq();
+      if (typeof window.geofakRefreshCalendar === "function") window.geofakRefreshCalendar();
+      if (typeof window.geofakRefreshLibrary === "function") window.geofakRefreshLibrary();
       renderAlbumsGrid();
     });
 
@@ -2879,6 +3006,128 @@
       ];
 
       let items = LIBRARY_SEED.slice();
+      const LIBRARY_PATH = "data/library.json";
+      let libraryFileSha = null;
+
+      async function loadLibrary() {
+        const bust = Date.now();
+        let data = null;
+        try {
+          const res = await fetch(`${location.origin}/data/library.json?t=${bust}`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+        if (!data) {
+          try {
+            const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/library.json?t=${bust}`;
+            const res2 = await fetch(raw, { cache: "no-store" });
+            if (res2.ok) data = await res2.json();
+          } catch (_) {}
+        }
+        if (isEditor && githubToken) {
+          try {
+            const file = await ghGetFile(LIBRARY_PATH);
+            if (file) libraryFileSha = file.sha;
+          } catch (_) {}
+        }
+        if (Array.isArray(data?.items) && data.items.length) items = data.items;
+        else items = LIBRARY_SEED.slice();
+        fillFilters();
+        render();
+        if (typeof updateEditorUI === "function") updateEditorUI();
+      }
+
+      async function saveLibrary(list, message) {
+        const payload = JSON.stringify({ items: list }, null, 2);
+        const content = utf8ToBase64(payload);
+        let lastErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          let sha = null;
+          try {
+            const file = await ghGetFile(LIBRARY_PATH);
+            sha = file && file.sha ? file.sha : null;
+          } catch (_) { sha = null; }
+          libraryFileSha = sha;
+          try {
+            const res = await ghPutFile(LIBRARY_PATH, content, message, sha);
+            libraryFileSha = res?.content?.sha || sha;
+            return;
+          } catch (err) {
+            lastErr = err;
+            if (err && (err.status === 409 || err.status === 422)) {
+              await new Promise(r => setTimeout(r, 250 + attempt * 200));
+              continue;
+            }
+            break;
+          }
+        }
+        throw lastErr || new Error("Не удалось сохранить каталог");
+      }
+
+      function openLibEditor(id) {
+        if (!isEditor) return;
+        const item = id ? items.find(x => x.id === id) : null;
+        document.getElementById("libEditId").value = item ? item.id : "";
+        document.getElementById("libEditTitleInput").value = item ? (item.title || "") : "";
+        document.getElementById("libEditAuthors").value = item ? (item.authors || "") : "";
+        document.getElementById("libEditYear").value = item && item.year ? item.year : "";
+        document.getElementById("libEditType").value = item ? (item.type || "site") : "site";
+        document.getElementById("libEditTopics").value = item ? (item.topics || []).join(", ") : "";
+        document.getElementById("libEditDesc").value = item ? (item.description || "") : "";
+        document.getElementById("libEditPublisher").value = item ? (item.publisher || "") : "";
+        document.getElementById("libEditUrl").value = item ? (item.url || "") : "";
+        document.getElementById("libEditDownload").value = item ? (item.download || "") : "";
+        document.getElementById("libEditTitle").textContent = item ? "Изменить источник" : "Новый источник";
+        const err = document.getElementById("libEditError");
+        if (err) { err.style.display = "none"; err.textContent = ""; }
+        document.getElementById("libEditOverlay")?.classList.add("open");
+      }
+
+      document.getElementById("libAddBtn")?.addEventListener("click", () => openLibEditor(null));
+      document.getElementById("closeLibEditModal")?.addEventListener("click", () => document.getElementById("libEditOverlay")?.classList.remove("open"));
+      document.getElementById("libEditCancelBtn")?.addEventListener("click", () => document.getElementById("libEditOverlay")?.classList.remove("open"));
+      document.getElementById("libEditForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isEditor) return;
+        const id = document.getElementById("libEditId").value;
+        const title = document.getElementById("libEditTitleInput").value.trim();
+        const authors = document.getElementById("libEditAuthors").value.trim();
+        const yearRaw = document.getElementById("libEditYear").value.trim();
+        const year = yearRaw ? parseInt(yearRaw, 10) : null;
+        const type = document.getElementById("libEditType").value;
+        const topics = document.getElementById("libEditTopics").value.split(",").map(s => s.trim()).filter(Boolean);
+        const description = document.getElementById("libEditDesc").value.trim();
+        const publisher = document.getElementById("libEditPublisher").value.trim();
+        const url = document.getElementById("libEditUrl").value.trim();
+        const download = document.getElementById("libEditDownload").value.trim();
+        const err = document.getElementById("libEditError");
+        const saveBtn = document.getElementById("libEditSaveBtn");
+        if (!title) return;
+        const row = {
+          id: id || ("lib_" + Date.now().toString(36)),
+          title, authors, year, type, topics, description, publisher, url, download,
+          addedAt: (id && (items.find(x => x.id === id) || {}).addedAt) || new Date().toISOString().slice(0, 10)
+        };
+        const next = items.slice();
+        if (id) {
+          const idx = next.findIndex(x => x.id === id);
+          if (idx >= 0) next[idx] = row; else next.push(row);
+        } else next.push(row);
+        try {
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+          await saveLibrary(next, (id ? "Update" : "Add") + " library: " + title.slice(0, 40));
+          items = next;
+          document.getElementById("libEditOverlay")?.classList.remove("open");
+          fillFilters();
+          render();
+        } catch (ex) {
+          if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+        }
+      });
+
+      window.geofakRefreshLibrary = function () { render(); if (typeof updateEditorUI === "function") updateEditorUI(); };
+
 
       const grid = document.getElementById("libGrid");
       const stats = document.getElementById("libStats");
@@ -2945,6 +3194,10 @@
             <p class="lib-card-desc">${it.description || ""}</p>
             <div class="lib-card-tags">${tags}</div>
             <div class="lib-card-actions">${open}${dl}${citeBtn}</div>
+            <div class="lib-actions${isEditor ? " open" : ""}">
+              <button type="button" class="btn btn-outline lib-edit-btn" data-id="${it.id}">Изменить</button>
+              <button type="button" class="btn btn-outline lib-del-btn" data-id="${it.id}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+            </div>
           </article>`;
         }).join("");
 
@@ -2964,6 +3217,25 @@
               (it.type === "elib" || it.type === "site" || it.type === "stats") ? "web" : "book";
             document.getElementById("gostPanel").scrollIntoView({ behavior: "smooth", block: "start" });
             buildGost();
+          });
+        });
+        grid.querySelectorAll(".lib-edit-btn").forEach(btn => {
+          btn.addEventListener("click", () => openLibEditor(btn.getAttribute("data-id")));
+        });
+        grid.querySelectorAll(".lib-del-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!isEditor) return;
+            if (!confirm("Удалить источник из каталога?")) return;
+            const id = btn.getAttribute("data-id");
+            const prev = items.slice();
+            items = items.filter(x => x.id !== id);
+            fillFilters();
+            render();
+            try { await saveLibrary(items, "Delete library item " + id); }
+            catch (err) {
+              items = prev; fillFilters(); render();
+              alert("Не удалось удалить: " + (err.message || err));
+            }
           });
         });
       }
@@ -3541,19 +3813,23 @@
     })();
 
     
-    // ===== Календарь событий (hover на desktop, tap на mobile) =====
+    
+    // ===== Календарь событий (данные + редактор) =====
     (function () {
       const grid = document.getElementById("calGrid");
       const list = document.getElementById("calEventsList");
       const label = document.getElementById("calMonthLabel");
       if (!grid || !list) return;
 
-      const EVENTS = [
-        { date: "2026-12-11", title: "День гор", time: "10:00", text: "Тематический день факультета." },
-        { date: "2026-12-16", title: "День покорителя вершин", time: "12:00", text: "Для любителей горного туризма." },
-        { date: "2026-12-16", title: "Фотовыставка", time: "16:00", text: "Снимки с практик и экспедиций." },
-        { date: "2026-12-25", title: "Новогодний фестиваль", time: "15:00", text: "Предновогодняя программа геофака." }
+      const EVENTS_PATH = "data/events.json";
+      const EVENTS_DEFAULTS = [
+        { id: "ev1", date: "2026-12-11", title: "День гор", time: "10:00", text: "Тематический день факультета." },
+        { id: "ev2", date: "2026-12-16", title: "День покорителя вершин", time: "12:00", text: "Для любителей горного туризма." },
+        { id: "ev3", date: "2026-12-16", title: "Фотовыставка", time: "16:00", text: "Снимки с практик и экспедиций." },
+        { id: "ev4", date: "2026-12-25", title: "Новогодний фестиваль", time: "15:00", text: "Предновогодняя программа геофака." }
       ];
+      let EVENTS = EVENTS_DEFAULTS.slice();
+      let eventsFileSha = null;
 
       const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
       const DOW = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
@@ -3566,21 +3842,98 @@
       function eventsOn(dateStr) {
         return EVENTS.filter(e => e.date === dateStr);
       }
+
+      async function loadEvents() {
+        const bust = Date.now();
+        let data = null;
+        try {
+          const res = await fetch(`${location.origin}/data/events.json?t=${bust}`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+        if (!data) {
+          try {
+            const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/events.json?t=${bust}`;
+            const res2 = await fetch(raw, { cache: "no-store" });
+            if (res2.ok) data = await res2.json();
+          } catch (_) {}
+        }
+        if (isEditor && githubToken) {
+          try {
+            const file = await ghGetFile(EVENTS_PATH);
+            if (file) eventsFileSha = file.sha;
+          } catch (_) {}
+        }
+        EVENTS = Array.isArray(data?.events) ? data.events : EVENTS_DEFAULTS.slice();
+        EVENTS.forEach((e, i) => { if (!e.id) e.id = "ev_auto_" + i; });
+        render();
+        if (typeof updateEditorUI === "function") updateEditorUI();
+      }
+
+      async function saveEvents(list, message) {
+        const payload = JSON.stringify({ events: list }, null, 2);
+        const content = utf8ToBase64(payload);
+        let lastErr = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          let sha = null;
+          try {
+            const file = await ghGetFile(EVENTS_PATH);
+            sha = file && file.sha ? file.sha : null;
+          } catch (_) { sha = null; }
+          eventsFileSha = sha;
+          try {
+            const res = await ghPutFile(EVENTS_PATH, content, message, sha);
+            eventsFileSha = res?.content?.sha || sha;
+            return;
+          } catch (err) {
+            lastErr = err;
+            if (err && (err.status === 409 || err.status === 422)) {
+              await new Promise(r => setTimeout(r, 250 + attempt * 200));
+              continue;
+            }
+            break;
+          }
+        }
+        throw lastErr || new Error("Не удалось сохранить события");
+      }
+
       function renderList() {
         const y = view.getFullYear(), m = view.getMonth() + 1;
         const items = EVENTS.filter(e => {
-          const [yy, mm] = e.date.split("-").map(Number);
+          const [yy, mm] = String(e.date || "").split("-").map(Number);
           return yy === y && mm === m;
-        }).sort((a, b) => a.date.localeCompare(b.date) || String(a.time||"").localeCompare(String(b.time||"")));
+        }).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time||"").localeCompare(String(b.time||"")));
         if (!items.length) {
-          list.innerHTML = `<div class="cal-event-card"><div class="when">Месяц</div><h4>Нет событий</h4><p>Наведите на зелёную дату в календаре — появится подсказка. На телефоне нажмите на дату.</p></div>`;
+          list.innerHTML = `<div class="cal-event-card"><div class="when">Месяц</div><h4>Нет событий</h4><p>Наведите на зелёную дату — подсказка. На телефоне нажмите на дату.${isEditor ? " Добавьте событие кнопкой выше." : ""}</p></div>`;
           return;
         }
         list.innerHTML = items.map(e => {
-          const [yy, mm, dd] = e.date.split("-");
-          return `<div class="cal-event-card"><div class="when">${dd}.${mm}.${yy}${e.time ? " · " + e.time : ""}</div><h4>${e.title}</h4><p>${e.text}</p></div>`;
+          const [yy, mm, dd] = String(e.date).split("-");
+          return `<div class="cal-event-card" data-id="${e.id}">
+            <div class="when">${dd}.${mm}.${yy}${e.time ? " · " + e.time : ""}</div>
+            <h4>${e.title || ""}</h4>
+            <p>${e.text || ""}</p>
+            <div class="ev-actions${isEditor ? " open" : ""}">
+              <button type="button" class="btn btn-outline ev-edit" data-id="${e.id}">Изменить</button>
+              <button type="button" class="btn btn-outline ev-del" data-id="${e.id}" style="color:#b91c1c;border-color:#f1c0c0;">Удалить</button>
+            </div>
+          </div>`;
         }).join("");
+        list.querySelectorAll(".ev-edit").forEach(btn => btn.addEventListener("click", () => openEventEditor(btn.getAttribute("data-id"))));
+        list.querySelectorAll(".ev-del").forEach(btn => btn.addEventListener("click", async () => {
+          if (!isEditor) return;
+          if (!confirm("Удалить событие?")) return;
+          const id = btn.getAttribute("data-id");
+          const prev = EVENTS.slice();
+          EVENTS = EVENTS.filter(x => x.id !== id);
+          render();
+          try { await saveEvents(EVENTS, "Delete calendar event " + id); }
+          catch (err) {
+            EVENTS = prev; render();
+            alert("Не удалось удалить: " + (err.message || err));
+          }
+        }));
       }
+
       function render() {
         const y = view.getFullYear(), m = view.getMonth();
         label.textContent = MONTHS[m] + " " + y;
@@ -3615,13 +3968,12 @@
             const col = idx % 7;
             const align = col <= 1 ? " align-left" : (col >= 5 ? " align-right" : "");
             tip = `<span class="cal-tooltip${align}">` + evs.map(e =>
-              `<span class="tt-time">${e.time || "Весь день"}</span><strong>${e.title}</strong>${e.text}`
+              `<span class="tt-time">${e.time || "Весь день"}</span><strong>${e.title || ""}</strong>${e.text || ""}`
             ).join("<br><br>") + `</span>`;
           }
           return `<button type="button" class="${cls.join(" ")}" data-iso="${c.iso}" ${c.muted ? "disabled" : ""}>${c.d}${tip}</button>`;
         }).join("");
         grid.innerHTML = html;
-        // mobile: tap toggles tip
         grid.querySelectorAll(".cal-day.has-event").forEach(btn => {
           btn.addEventListener("click", (e) => {
             if (window.matchMedia("(hover: hover)").matches) return;
@@ -3633,9 +3985,61 @@
         });
         renderList();
       }
+
+      function openEventEditor(id) {
+        if (!isEditor) return;
+        const item = id ? EVENTS.find(x => x.id === id) : null;
+        document.getElementById("eventEditId").value = item ? item.id : "";
+        document.getElementById("eventEditDate").value = item ? item.date : iso(view.getFullYear(), view.getMonth(), Math.min(view.getDate() || 1, 28));
+        document.getElementById("eventEditTime").value = item ? (item.time || "") : "";
+        document.getElementById("eventEditName").value = item ? (item.title || "") : "";
+        document.getElementById("eventEditText").value = item ? (item.text || "") : "";
+        document.getElementById("eventEditTitle").textContent = item ? "Изменить событие" : "Новое событие";
+        const err = document.getElementById("eventEditError");
+        if (err) { err.style.display = "none"; err.textContent = ""; }
+        document.getElementById("eventEditOverlay")?.classList.add("open");
+      }
+
+      document.getElementById("calAddEventBtn")?.addEventListener("click", () => openEventEditor(null));
+      document.getElementById("closeEventEditModal")?.addEventListener("click", () => document.getElementById("eventEditOverlay")?.classList.remove("open"));
+      document.getElementById("eventEditCancelBtn")?.addEventListener("click", () => document.getElementById("eventEditOverlay")?.classList.remove("open"));
+      document.getElementById("eventEditForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isEditor) return;
+        const id = document.getElementById("eventEditId").value;
+        const date = document.getElementById("eventEditDate").value;
+        const time = document.getElementById("eventEditTime").value.trim();
+        const title = document.getElementById("eventEditName").value.trim();
+        const textVal = document.getElementById("eventEditText").value.trim();
+        const err = document.getElementById("eventEditError");
+        const saveBtn = document.getElementById("eventEditSaveBtn");
+        if (!date || !title) return;
+        const next = EVENTS.slice();
+        if (id) {
+          const idx = next.findIndex(x => x.id === id);
+          if (idx >= 0) next[idx] = { ...next[idx], date, time, title, text: textVal };
+          else next.push({ id, date, time, title, text: textVal });
+        } else {
+          next.push({ id: "ev_" + Date.now().toString(36), date, time, title, text: textVal });
+        }
+        try {
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Сохранение…"; }
+          await saveEvents(next, (id ? "Update" : "Add") + " event: " + title.slice(0, 40));
+          EVENTS = next;
+          document.getElementById("eventEditOverlay")?.classList.remove("open");
+          render();
+        } catch (ex) {
+          if (err) { err.textContent = ex.message || String(ex); err.style.display = "block"; }
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Сохранить"; }
+        }
+      });
+
       document.getElementById("calPrev")?.addEventListener("click", () => { view.setMonth(view.getMonth() - 1); render(); });
       document.getElementById("calNext")?.addEventListener("click", () => { view.setMonth(view.getMonth() + 1); render(); });
-      render();
+
+      window.geofakRefreshCalendar = function () { render(); if (typeof updateEditorUI === "function") updateEditorUI(); };
+      loadEvents();
     })();
 
 // Выпадающие пункты меню в шапке
