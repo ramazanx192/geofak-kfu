@@ -1685,8 +1685,14 @@
 
     function getRepoInfo() {
       const host = location.hostname || "";
+      // Project Pages: https://user.github.io/repo-name/ → owner=user, repo=repo-name
+      // User/Org Pages: https://name.github.io/ → owner=name, repo=name.github.io
       if (host.endsWith(".github.io")) {
         const owner = host.replace(".github.io", "");
+        const parts = (location.pathname || "/").split("/").filter(Boolean);
+        if (parts.length && parts[0] !== "index.html") {
+          return { owner, repo: parts[0], branch: "main" };
+        }
         return { owner, repo: owner + ".github.io", branch: "main" };
       }
       return { owner: "geofak-cfu", repo: "geofak-cfu.github.io", branch: "main" };
