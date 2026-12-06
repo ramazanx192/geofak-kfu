@@ -1821,7 +1821,10 @@
       });
       if (!res.ok) {
         const t = await res.text();
-        throw new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 200)}`);
+        const err = new Error(`GitHub PUT ${path}: ${res.status} ${t.slice(0, 240)}`);
+        err.status = res.status;
+        err.body = t;
+        throw err;
       }
       return await res.json();
     }
@@ -1966,22 +1969,27 @@
     async function saveFaqIndex(items, message) {
       const payload = JSON.stringify({ items }, null, 2);
       const content = utf8ToBase64(payload);
-      try {
-        const file = await ghGetFile(FAQ_PATH);
-        faqFileSha = file ? file.sha : null;
-      } catch (_) { faqFileSha = null; }
       let lastErr = null;
-      for (let i = 0; i < 3; i++) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        // Всегда берём свежий SHA перед записью (иначе 409)
+        let sha = null;
         try {
-          const res = await ghPutFile(FAQ_PATH, content, message, faqFileSha);
-          faqFileSha = res?.content?.sha || faqFileSha;
-          return;
+          const file = await ghGetFile(FAQ_PATH);
+          sha = file && file.sha ? file.sha : null;
+        } catch (_) {
+          sha = null;
+        }
+        faqFileSha = sha;
+        try {
+          const res = await ghPutFile(FAQ_PATH, content, message, sha);
+          faqFileSha = res?.content?.sha || sha;
+          return res;
         } catch (err) {
           lastErr = err;
-          try {
-            const file = await ghGetFile(FAQ_PATH);
-            faqFileSha = file ? file.sha : null;
-          } catch (_) {}
+          // 409 = файл изменился; 422 иногда если sha не тот — повторяем
+          const st = err && err.status;
+          if (st !== 409 && st !== 422) break;
+          await new Promise(r => setTimeout(r, 250 + attempt * 200));
         }
       }
       throw lastErr || new Error("Не удалось сохранить FAQ");
@@ -2021,14 +2029,20 @@
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-id");
           if (!isEditor) return;
+          if (btn.disabled) return;
           if (!confirm("Удалить этот вопрос?")) return;
+          const prev = faqCache.slice();
           const next = faqCache.filter(x => x.id !== id);
+          // Сразу убираем из списка, чтобы не жать повторно
+          faqCache = next;
+          renderFaq();
           try {
+            btn.disabled = true;
             await saveFaqIndex(next, `Delete FAQ item ${id}`);
-            faqCache = next;
-            renderFaq();
           } catch (err) {
-            alert("Не удалось удалить: " + (err.message || err));
+            faqCache = prev;
+            renderFaq();
+            alert("Не удалось удалить (обновите страницу и попробуйте ещё раз).\n" + (err.message || err));
           }
         });
       });
